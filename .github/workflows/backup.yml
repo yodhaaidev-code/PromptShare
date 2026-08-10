@@ -1,0 +1,35 @@
+name: Database backup
+
+# Supabase's free tier has no automatic backups (PROJECT_TECHNICAL_ARCHITECTURE.md
+# §9 / SKILL.md §8) — this is the mitigation: a scheduled pg_dump stored as a
+# GitHub Actions artifact. No new service, no cost — GitHub Actions was already
+# part of the stack for exactly this reason.
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # daily, 03:00 UTC
+  workflow_dispatch: {} # manual trigger from the Actions tab
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install postgresql-client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Dump database
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::SUPABASE_DB_URL repo secret is not set — see README.md's deployment section."
+            exit 1
+          fi
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges -Fc -f backup.dump
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: backup.dump
+          retention-days: 30
