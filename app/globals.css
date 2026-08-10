@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * SharePrompt visual identity: robotic / old-school terminal. Dark is the
+ * default (unchanged from the original single-theme design) — light is an
+ * explicit opt-in via the toggle in components/theme/theme-toggle.tsx, not
+ * something that activates from OS preference. Same accent hue in both
+ * themes for brand continuity; only the ground/ink relationship flips.
+ *
+ * Accent is a deep rust-brick (#A8402A), not Anthropic's actual terracotta
+ * (~#CC785C) — same warm-clay family the user asked for, deliberately
+ * shifted redder/darker/more muted so it reads as its own color.
+ */
+:root {
+  --paper: #0c0b0a;
+  --panel: #16130f;
+  --panel-raised: #1c1814;
+  --ink: #ede7de;
+  --ink-soft: #a89c8c;
+  --ink-faint: #6e6355;
+  --line: #362f26;
+  --line-bright: #4f4535;
+  --accent: #a8402a;
+  --accent-bright: #c65a3a;
+  --danger: #e5484d;
+  --grid-line: rgba(237, 231, 222, 0.035);
+}
+
+/*
+ * Light theme — not a literal white-bg/black-text inversion. Same "warm
+ * paper" family as the dark theme (both lean warm-neutral, never cool
+ * grey), styled after technical drafting paper rather than a generic light
+ * SaaS UI, so it still reads as the same "robotic/old-school" product.
+ * accent-bright goes DARKER here (not brighter) since darkening is what
+ * increases contrast against a light ground.
+ */
+:root[data-theme="light"] {
+  --paper: #f2eee7;
+  --panel: #ffffff;
+  --panel-raised: #faf7f2;
+  --ink: #221e18;
+  --ink-soft: #5c5346;
+  --ink-faint: #8c8171;
+  --line: #d8d0c2;
+  --line-bright: #bfb49f;
+  --accent: #a8402a;
+  --accent-bright: #8a331f;
+  --danger: #c23a34;
+  --grid-line: rgba(34, 30, 24, 0.045);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-bright: var(--line-bright);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-mono-primary);
+  --font-mono: var(--font-mono-primary);
+  --radius-none: 0px;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+body {
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    var(--paper);
+  background-size:
+    28px 28px,
+    28px 28px,
+    auto;
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Sharp, visible focus ring in the accent color — the one place a "glow"
+   shows up, and only on keyboard/interaction focus, never animated. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn {
+    @apply border border-line rounded-none px-4 py-2.5 text-sm font-mono uppercase tracking-wide text-ink transition-colors duration-150;
+  }
+  .btn:hover:not(:disabled) {
+    @apply border-accent/70 text-accent;
+  }
+  .btn:disabled {
+    @apply opacity-40;
+  }
+
+  .btn-accent {
+    @apply border-accent text-accent;
+  }
+  .btn-accent:hover:not(:disabled) {
+    @apply bg-accent text-paper;
+  }
+
+  .btn-danger {
+    @apply border-danger text-danger;
+  }
+  .btn-danger:hover:not(:disabled) {
+    @apply bg-danger text-paper;
+  }
+
+  .btn-ghost {
+    @apply border-none text-ink-soft underline underline-offset-2 decoration-line hover:text-ink transition-colors duration-150;
+  }
+
+  .panel {
+    @apply border border-line bg-panel rounded-none;
+  }
+
+  .card {
+    @apply border border-line bg-panel rounded-none transition-colors duration-150;
+  }
+  .card:hover {
+    @apply border-line-bright;
+  }
+
+  .input {
+    @apply border border-line bg-transparent rounded-none px-3 py-2 text-sm font-mono text-ink outline-none transition-colors duration-150 placeholder:text-ink-faint;
+  }
+  .input:focus {
+    @apply border-accent;
+  }
+
+  .label {
+    @apply text-xs font-mono uppercase tracking-wider text-ink-faint;
+  }
+
+  .badge {
+    @apply text-xs font-mono uppercase tracking-wide border border-line rounded-none px-1.5 py-0.5 text-ink-soft transition-colors duration-150;
+  }
+
+  .link {
+    @apply text-accent underline underline-offset-2 decoration-accent/40 hover:text-accent-bright transition-colors duration-150;
+  }
+
+  .chip {
+    @apply text-xs font-mono border border-line rounded-none px-2 py-0.5 text-ink-soft transition-colors duration-150;
+  }
+  .chip-on {
+    @apply border-accent text-accent;
+  }
+}
