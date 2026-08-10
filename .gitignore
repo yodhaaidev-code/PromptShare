@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# bin/start.sh's PID + log file for the backgrounded dev server
+/.run/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
