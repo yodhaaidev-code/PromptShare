@@ -1,10 +1,10 @@
-# SharePrompt
+# PromptShare
 
 A free, prompt-sharing platform — post proven prompts, search and download others', rate what worked. See `../InitialIdeasDiscussion/` for the full product/architecture rationale; this file is the practical "how to run it" reference.
 
 ## Stack
 
-Next.js (App Router, TypeScript) · Supabase (Postgres + Auth) · pnpm · Anthropic API (one call per submission) · `qrcode` · GitHub Actions (backup cron only). Locked — see `.claude/skills/sharePrompt-engineering/SKILL.md` before adding anything to this list.
+Next.js (App Router, TypeScript) · Supabase (Postgres + Auth) · pnpm · Anthropic API (one call per submission) · `qrcode` · GitHub Actions (backup cron only). Locked — see `.claude/skills/promptShare-engineering/SKILL.md` before adding anything to this list.
 
 ## Local development
 
@@ -20,6 +20,13 @@ cp .env.example .env.local
 
 ```bash
 pnpm dev
+```
+
+Or use `bin/start.sh` / `bin/stop.sh` to start/stop both the local Supabase stack and the dev server (backgrounded) together — handy when you just want the app up without babysitting a terminal:
+
+```bash
+bin/start.sh   # supabase start + pnpm dev, backgrounded — prints the URL
+bin/stop.sh    # stops the dev server and supabase stop
 ```
 
 ## Testing

@@ -18,14 +18,14 @@ describe("GET /api/qr/[id]", () => {
   });
 
   it("encodes the prompt's own detail page URL, derived from the request origin", async () => {
-    const request = new Request("https://sharepromptexample.com/api/qr/xyz-789");
+    const request = new Request("https://promptshareexample.com/api/qr/xyz-789");
     const res = await GET(request, { params: Promise.resolve({ id: "xyz-789" }) });
     const buffer = Buffer.from(await res.arrayBuffer());
 
     // Decode is not bundled with the `qrcode` encoder package, so instead
     // this re-encodes the expected URL and compares the resulting PNG
     // bytes — a mismatch here means the route encoded something else.
-    const expected = await QRCode.toBuffer("https://sharepromptexample.com/p/xyz-789", {
+    const expected = await QRCode.toBuffer("https://promptshareexample.com/p/xyz-789", {
       type: "png",
       width: 320,
       margin: 2,

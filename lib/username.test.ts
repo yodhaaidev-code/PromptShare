@@ -34,7 +34,7 @@ describe("usernameFormatError", () => {
     expect(usernameFormatError("user_123")).toBeNull();
   });
 
-  it.each(["admin", "api", "support", "shareprompt", "root"])(
+  it.each(["admin", "api", "support", "promptshare", "root"])(
     "rejects reserved word: %s",
     (reserved) => {
       expect(usernameFormatError(reserved)).not.toBeNull();

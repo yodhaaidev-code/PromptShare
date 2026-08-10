@@ -22,7 +22,7 @@ export default async function Home() {
     <main className="min-h-screen flex flex-col items-center justify-center gap-8 px-4">
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-wide uppercase mb-2">
-          Share<span className="text-accent">Prompt</span>
+          Prompt<span className="text-accent">Share</span>
         </h1>
         <p className="text-sm text-ink-soft">Proven prompts, ready to use.</p>
       </div>

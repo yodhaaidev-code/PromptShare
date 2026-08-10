@@ -4,4 +4,4 @@
 // a reference stub on the server) — theme-init-script.ts needs the real
 // string value while rendering, so this constant has to live outside any
 // "use client" boundary.
-export const THEME_STORAGE_KEY = "sharePrompt-theme";
+export const THEME_STORAGE_KEY = "promptShare-theme";

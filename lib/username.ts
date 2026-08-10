@@ -23,7 +23,7 @@ export const RESERVED_USERNAMES = new Set([
   "security",
   "about",
   "contact",
-  "shareprompt",
+  "promptshare",
   "settings",
   "login",
   "signup",

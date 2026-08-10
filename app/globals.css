@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * SharePrompt visual identity: robotic / old-school terminal. Dark is the
+ * PromptShare visual identity: robotic / old-school terminal. Dark is the
  * default (unchanged from the original single-theme design) — light is an
  * explicit opt-in via the toggle in components/theme/theme-toggle.tsx, not
  * something that activates from OS preference. Same accent hue in both

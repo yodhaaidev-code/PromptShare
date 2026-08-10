@@ -15,7 +15,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SharePrompt",
+  title: "PromptShare",
   description: "Proven prompts, ready to use.",
 };
 

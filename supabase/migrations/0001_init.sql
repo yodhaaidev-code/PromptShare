@@ -1,4 +1,4 @@
--- SharePrompt — initial schema + RLS
+-- PromptShare — initial schema + RLS
 -- Source of truth for this schema: InitialIdeasDiscussion/PROJECT_DATA_MODEL.md
 -- If they ever diverge, THIS FILE is what's actually running — keep both in
 -- sync, but this one wins.
@@ -42,7 +42,7 @@ create table public.profiles (
     and username not in (
       'admin','administrator','api','support','root','moderator','mod',
       'system','null','undefined','staff','official','help','security',
-      'about','contact','shareprompt','settings','login','signup','logout',
+      'about','contact','promptshare','settings','login','signup','logout',
       'auth','you','me','www'
     )
   ),
