@@ -227,6 +227,24 @@ export interface Database {
           },
         ];
       };
+      ip_rate_limits: {
+        Row: {
+          ip: string;
+          action: string;
+          window_start: string;
+          count: number;
+        };
+        Insert: {
+          ip: string;
+          action: string;
+          window_start: string;
+          count?: number;
+        };
+        Update: {
+          count?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -237,6 +255,15 @@ export interface Database {
       check_rate_limit: {
         Args: {
           p_user_id: string;
+          p_action: string;
+          p_window_start: string;
+          p_limit: number;
+        };
+        Returns: boolean;
+      };
+      check_ip_rate_limit: {
+        Args: {
+          p_ip: string;
           p_action: string;
           p_window_start: string;
           p_limit: number;

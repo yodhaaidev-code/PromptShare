@@ -8,6 +8,8 @@ import type { Database } from "@/types/database";
  *   - app/api/prompts/route.ts        (write, after /analyze already passed)
  *   - app/admin/moderation/page.tsx   (read moderation_log, after the
  *                                       ADMIN_EMAIL session check)
+ *   - proxy.ts                        (site-wide IP rate limit — see
+ *                                       lib/ip-rate-limit.ts)
  *
  * The `import "server-only"` line makes any accidental import from a
  * `'use client'` file a build-time error, not a runtime leak — do not remove

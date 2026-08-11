@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { checkIpRateLimit, clientIp } from "@/lib/ip-rate-limit";
 
 /**
  * Next.js 16 renamed middleware.ts -> proxy.ts (same NextRequest/NextResponse
@@ -7,8 +9,24 @@ import { NextResponse, type NextRequest } from "next/server";
  * session cookie fresh on every request — without it, sessions silently die
  * early because Server Components can't always write cookies themselves
  * (see lib/supabase/server.ts). Do not remove or rename this file.
+ *
+ * Also the site-wide IP rate limit gate (see lib/ip-rate-limit.ts) — checked
+ * first, before the session-refresh work below, so a flood gets rejected as
+ * cheaply as possible rather than paying for a Supabase auth round-trip too.
  */
 export async function proxy(request: NextRequest) {
+  const ip = clientIp(request.headers);
+  if (ip) {
+    const admin = createAdminClient();
+    const { allowed } = await checkIpRateLimit(admin, ip, "http");
+    if (!allowed) {
+      return new NextResponse("Too many requests — slow down and try again shortly.", {
+        status: 429,
+        headers: { "Retry-After": "60" },
+      });
+    }
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
