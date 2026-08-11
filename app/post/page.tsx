@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { PromptComposer } from "@/components/post/prompt-composer";
+import { PostTabs } from "@/components/post/post-tabs";
 
 export default async function PostPage() {
   const supabase = await createClient();
@@ -28,7 +28,7 @@ export default async function PostPage() {
         <p className="text-sm text-ink-soft mb-8">
           Share a prompt that worked for you. It&apos;s checked automatically before it goes live.
         </p>
-        <PromptComposer />
+        <PostTabs />
       </div>
     </main>
   );

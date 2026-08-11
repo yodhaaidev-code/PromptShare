@@ -3,16 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MAX_PROMPT_BODY_LENGTH, MAX_UPLOAD_FILE_BYTES, bodyLengthError } from "@/lib/prompt-limits";
+import { TARGET_TOOLS } from "@/lib/target-tools";
 import type { SourceFormat, TargetTool } from "@/types/database";
-
-const TARGET_TOOLS: { value: TargetTool; label: string }[] = [
-  { value: "claude", label: "Claude" },
-  { value: "chatgpt", label: "ChatGPT" },
-  { value: "gemini", label: "Gemini" },
-  { value: "midjourney", label: "Midjourney" },
-  { value: "dalle", label: "DALL·E" },
-  { value: "other", label: "Other" },
-];
 
 type Phase = "editing" | "checking" | "rejected" | "picking-labels" | "publishing" | "published";
 
