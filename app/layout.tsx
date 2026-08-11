@@ -18,6 +18,9 @@ const spaceMono = Space_Mono({
 export const metadata: Metadata = {
   title: "PromptShare",
   description: "Proven prompts, ready to use.",
+  other: {
+    copyright: "© 2026 YodhaAIDev. All rights reserved.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -42,6 +45,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Link>
         <ThemeToggle />
         {children}
+        <p className="fixed bottom-4 left-4 z-40 text-xs text-ink-faint">
+          © 2026 YodhaAIDev. All rights reserved.
+        </p>
       </body>
     </html>
   );
