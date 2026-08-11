@@ -14,8 +14,16 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Install postgresql-client
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      # Ubuntu's default postgresql-client lags behind Supabase's server
+      # version (currently 17.x) — pg_dump refuses to dump from a newer
+      # major version than itself, so this pulls a matching client from
+      # the official PGDG apt repo instead of the stale Ubuntu package.
+      - name: Install postgresql-client 17
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
 
       - name: Dump database
         env:
