@@ -51,7 +51,7 @@ None of this can be done on your behalf without your accounts — these are the 
 2. **Create OAuth apps** for Google and GitHub, and configure both as providers in Supabase Auth → Providers, with the redirect URL Supabase gives you.
 3. **Get an Anthropic API key** at [console.anthropic.com](https://console.anthropic.com) — set a monthly spend limit there as a cost safety net (§7 of the architecture doc).
 4. **Push this repo to GitHub.** `.gitignore` already excludes `.env.local`; never commit real secrets.
-5. **Deploy to Vercel**, importing the GitHub repo. Vercel Hobby is free but scoped to personal/non-commercial use — see the architecture doc if that ever changes. Add these environment variables in Vercel's project settings:
+5. **Deploy to Vercel**, importing the GitHub repo. Once connected, every push to `main` auto-deploys — no manual `vercel deploy` needed. Vercel Hobby is free but scoped to personal/non-commercial use — see the architecture doc if that ever changes. Add these environment variables in Vercel's project settings:
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase project settings → API)
    - `SUPABASE_SERVICE_ROLE_KEY` (same page — keep this one secret)
    - `ANTHROPIC_API_KEY`
