@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
@@ -21,6 +21,7 @@ interface RatingWidgetProps {
  */
 export function RatingWidget({ promptId, isLoggedIn, isOwner, initialValue }: RatingWidgetProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [value, setValue] = useState(initialValue);
   const [hasRated, setHasRated] = useState(initialValue !== null);
   const [hovered, setHovered] = useState<number | null>(null);
@@ -33,7 +34,7 @@ export function RatingWidget({ promptId, isLoggedIn, isOwner, initialValue }: Ra
 
   if (!isLoggedIn) {
     return (
-      <Link href="/" className="btn">
+      <Link href={`/?next=${encodeURIComponent(pathname)}`} className="btn">
         Sign in to rate
       </Link>
     );

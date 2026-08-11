@@ -11,7 +11,7 @@ type Provider = "google" | "github";
  * the provider's consent screen itself — there's nothing to navigate to
  * manually after calling it.
  */
-export function SignInButtons() {
+export function SignInButtons({ next }: { next?: string }) {
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,10 +19,12 @@ export function SignInButtons() {
     setError(null);
     setPending(provider);
     const supabase = createClient();
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    if (next) callbackUrl.searchParams.set("next", next);
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callbackUrl.toString(),
       },
     });
     if (error) {

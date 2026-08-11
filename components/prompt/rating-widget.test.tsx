@@ -5,6 +5,7 @@ import { RatingWidget } from "./rating-widget";
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh }),
+  usePathname: () => "/p/p1",
 }));
 
 const getClaims = vi.fn().mockResolvedValue({ data: { claims: { sub: "viewer-1" } } });
@@ -38,9 +39,11 @@ describe("RatingWidget", () => {
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 
-  it("shows a sign-in prompt when logged out", () => {
+  it("shows a sign-in prompt when logged out, linking back to the current page", () => {
     render(<RatingWidget promptId="p1" isLoggedIn={false} isOwner={false} initialValue={null} />);
-    expect(screen.getByText("Sign in to rate")).toBeInTheDocument();
+    const link = screen.getByText("Sign in to rate");
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute("href", `/?next=${encodeURIComponent("/p/p1")}`);
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
   });
 

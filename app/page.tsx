@@ -3,7 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 import { SignInButtons } from "@/components/auth/sign-in-buttons";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { next } = await searchParams;
+  const nextPath = typeof next === "string" ? next : undefined;
+
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims.sub;
@@ -49,7 +56,7 @@ export default async function Home() {
           </div>
         </div>
       ) : (
-        <SignInButtons />
+        <SignInButtons next={nextPath} />
       )}
     </main>
   );
