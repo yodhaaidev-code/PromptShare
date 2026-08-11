@@ -1,40 +1,23 @@
 @import "tailwindcss";
 
 /*
- * PromptShare visual identity: robotic / old-school terminal. Dark is the
- * default (unchanged from the original single-theme design) — light is an
- * explicit opt-in via the toggle in components/theme/theme-toggle.tsx, not
- * something that activates from OS preference. Same accent hue in both
- * themes for brand continuity; only the ground/ink relationship flips.
+ * PromptShare visual identity: robotic / old-school terminal. Light is the
+ * default (switched 2026-08-11, was dark) — dark is an explicit opt-in via
+ * the toggle in components/theme/theme-toggle.tsx, not something that
+ * activates from OS preference. Same accent hue in both themes for brand
+ * continuity; only the ground/ink relationship flips.
  *
  * Accent is a deep rust-brick (#A8402A), not Anthropic's actual terracotta
  * (~#CC785C) — same warm-clay family the user asked for, deliberately
  * shifted redder/darker/more muted so it reads as its own color.
+ *
+ * Light is the unqualified :root block (not gated behind a data-theme
+ * selector) so it's what the server-rendered HTML matches with zero client
+ * correction needed for the common case (no stored preference yet) — see
+ * theme-init-script.ts, which now only has to act for returning users who
+ * picked dark.
  */
 :root {
-  --paper: #0c0b0a;
-  --panel: #16130f;
-  --panel-raised: #1c1814;
-  --ink: #ede7de;
-  --ink-soft: #a89c8c;
-  --ink-faint: #6e6355;
-  --line: #362f26;
-  --line-bright: #4f4535;
-  --accent: #a8402a;
-  --accent-bright: #c65a3a;
-  --danger: #e5484d;
-  --grid-line: rgba(237, 231, 222, 0.035);
-}
-
-/*
- * Light theme — not a literal white-bg/black-text inversion. Same "warm
- * paper" family as the dark theme (both lean warm-neutral, never cool
- * grey), styled after technical drafting paper rather than a generic light
- * SaaS UI, so it still reads as the same "robotic/old-school" product.
- * accent-bright goes DARKER here (not brighter) since darkening is what
- * increases contrast against a light ground.
- */
-:root[data-theme="light"] {
   --paper: #f2eee7;
   --panel: #ffffff;
   --panel-raised: #faf7f2;
@@ -47,6 +30,30 @@
   --accent-bright: #8a331f;
   --danger: #c23a34;
   --grid-line: rgba(34, 30, 24, 0.045);
+}
+
+/*
+ * Dark theme — not a literal white-bg/black-text inversion. Same "warm
+ * paper" family as the light theme (both lean warm-neutral, never cool
+ * grey). Deliberately not near-black — that read as a generic "hacker
+ * terminal" rather than the intended vintage-technical look, so this is a
+ * dark espresso-brown instead: still clearly dark, but the warmth (and its
+ * kinship with the rust accent below) reads as an old wood-paneled
+ * instrument panel, not a black hacking-movie console.
+ */
+:root[data-theme="dark"] {
+  --paper: #221812;
+  --panel: #2b1f17;
+  --panel-raised: #34281d;
+  --ink: #ede7de;
+  --ink-soft: #b3a290;
+  --ink-faint: #7d6c58;
+  --line: #4a382a;
+  --line-bright: #63503c;
+  --accent: #a8402a;
+  --accent-bright: #c65a3a;
+  --danger: #e5484d;
+  --grid-line: rgba(237, 231, 222, 0.045);
 }
 
 @theme inline {
@@ -71,10 +78,10 @@
 }
 
 html {
-  color-scheme: dark;
-}
-html[data-theme="light"] {
   color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {

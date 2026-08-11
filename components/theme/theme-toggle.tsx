@@ -4,16 +4,23 @@ import { useEffect, useState } from "react";
 import { THEME_STORAGE_KEY } from "./theme-constants";
 
 /**
- * Manual, remembered opt-in — dark stays the default in every fresh
- * browser (no prefers-color-scheme wiring), matching the original
- * single-theme design. See theme-init-script.ts for how the choice is
- * applied before first paint, avoiding a flash of the wrong theme.
+ * Manual, remembered opt-in — light stays the default in every fresh
+ * browser (no prefers-color-scheme wiring). See theme-init-script.ts for
+ * how the choice is applied before first paint, avoiding a flash of the
+ * wrong theme.
+ *
+ * Top-right, badge-style container with a text label: an earlier
+ * icon-only, low-opacity, bottom-right version was hard to notice and hard
+ * to identify at a glance — this keeps the analog-switch visual (still the
+ * right fit for the "robotic/old-school" look) but makes it read
+ * unambiguously as a clickable control, the way the other `.badge`
+ * elements on the site do.
  */
 export function ThemeToggle() {
-  // Assume dark (the default for anyone without a stored preference) so
+  // Assume light (the default for anyone without a stored preference) so
   // the button renders immediately instead of popping in after mount;
-  // corrected below within the same frame if the init script set light.
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // corrected below within the same frame if the init script set dark.
+  const [theme, setTheme] = useState<"dark" | "light">("light");
 
   useEffect(() => {
     // queueMicrotask (not a direct call) keeps this in "callback reacting
@@ -23,7 +30,7 @@ export function ThemeToggle() {
     // next paint either way, so there's no visible flash.
     queueMicrotask(() => {
       const current =
-        document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
       setTheme(current);
     });
   }, []);
@@ -31,8 +38,8 @@ export function ThemeToggle() {
   function toggle() {
     const next = theme === "light" ? "dark" : "light";
     setTheme(next);
-    if (next === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
+    if (next === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
     } else {
       document.documentElement.removeAttribute("data-theme");
     }
@@ -53,9 +60,9 @@ export function ThemeToggle() {
       aria-label={`Switch to ${isLight ? "dark" : "light"} theme`}
       aria-pressed={isLight}
       title={isLight ? "Light theme (flip down for dark)" : "Dark theme (flip up for light)"}
-      className="fixed bottom-4 right-4 z-50 h-11 w-6 border border-line-bright bg-transparent p-0 shadow-[0_0_6px_rgba(0,0,0,0.35)] transition-colors duration-150 hover:border-accent"
+      className="fixed top-4 right-4 z-50 flex items-center gap-2 border border-line-bright bg-panel px-2.5 py-1.5 shadow-[0_0_8px_rgba(0,0,0,0.25)] transition-colors duration-150 hover:border-accent"
     >
-      <span className="relative block h-full w-full">
+      <span className="relative block h-7 w-4 shrink-0">
         {/* mounting screws, top and bottom of the plate */}
         <span
           aria-hidden="true"
@@ -68,10 +75,13 @@ export function ThemeToggle() {
         {/* the paddle — flipped up for light, down for dark, like a wall switch */}
         <span
           aria-hidden="true"
-          className={`absolute left-1/2 h-4 w-3 -translate-x-1/2 border transition-[top] duration-150 ease-out ${
-            isLight ? "top-[6px] border-accent bg-accent" : "top-[22px] border-ink bg-ink-soft"
+          className={`absolute left-1/2 h-3 w-2.5 -translate-x-1/2 border transition-[top] duration-150 ease-out ${
+            isLight ? "top-[4px] border-accent bg-accent" : "top-[15px] border-ink bg-ink-soft"
           }`}
         />
+      </span>
+      <span className="text-xs font-mono uppercase tracking-wide text-ink-soft">
+        {isLight ? "Light" : "Dark"}
       </span>
     </button>
   );

@@ -21,19 +21,19 @@ describe("themeInitScript", () => {
     window.localStorage.clear();
   });
 
-  it("sets data-theme=light when that's what's stored", () => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
+  it("sets data-theme=dark when that's what's stored", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
     runInitScript();
-    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 
-  it("leaves no attribute when dark is stored", () => {
-    window.localStorage.setItem(THEME_STORAGE_KEY, "dark");
+  it("leaves no attribute when light is stored", () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, "light");
     runInitScript();
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   });
 
-  it("leaves no attribute when nothing is stored — dark is the true default", () => {
+  it("leaves no attribute when nothing is stored — light is the true default", () => {
     runInitScript();
     expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
   });
