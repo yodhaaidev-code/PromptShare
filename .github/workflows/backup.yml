@@ -33,7 +33,12 @@ jobs:
             echo "::error::SUPABASE_DB_URL repo secret is not set — see README.md's deployment section."
             exit 1
           fi
-          pg_dump "$DATABASE_URL" --no-owner --no-privileges -Fc -f backup.dump
+          # Bare `pg_dump` resolves to the runner image's pre-installed v16,
+          # not the v17 client installed above — ubuntu-latest ships pg_dump
+          # 16 directly on PATH, outside postgresql-common's alternatives
+          # system, so installing a newer client alongside it doesn't change
+          # what `pg_dump` resolves to. Call the versioned binary directly.
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" --no-owner --no-privileges -Fc -f backup.dump
 
       - name: Upload backup artifact
         uses: actions/upload-artifact@v4
