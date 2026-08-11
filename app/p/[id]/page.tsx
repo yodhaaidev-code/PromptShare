@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DownloadButton } from "@/components/prompt/download-button";
 import { DeletePromptButton } from "@/components/prompt/delete-button";
 import { RatingWidget } from "@/components/prompt/rating-widget";
+import { PromptBodyView } from "@/components/prompt/prompt-body-view";
 
 export default async function PromptDetailPage({
   params,
@@ -83,7 +84,7 @@ export default async function PromptDetailPage({
           </div>
         )}
 
-        <pre className="panel p-4 text-sm whitespace-pre-wrap">{prompt.body}</pre>
+        <PromptBodyView body={prompt.body} sourceFormat={prompt.source_format} />
 
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <span className={avgRating ? "text-accent" : "text-ink-faint"}>
