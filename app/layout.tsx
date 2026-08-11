@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Space_Mono } from "next/font/google";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { themeInitScript } from "@/components/theme/theme-init-script";
@@ -33,6 +34,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col font-mono">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <Link
+          href="/"
+          className="fixed top-4 left-4 z-50 text-sm font-bold uppercase tracking-wide text-ink hover:text-accent transition-colors duration-150"
+        >
+          Prompt<span className="text-accent">Share</span>
+        </Link>
         <ThemeToggle />
         {children}
       </body>

@@ -250,7 +250,12 @@ export function PromptComposer({ existingPrompt }: { existingPrompt?: ExistingPr
         </div>
       ) : (
         <div>
-          <input type="file" accept=".md,.txt,.json" onChange={handleFileChange} className="text-sm" />
+          <input
+            type="file"
+            accept=".md,.txt,.json"
+            onChange={handleFileChange}
+            className="text-sm text-ink-soft file:mr-3 file:cursor-pointer file:border file:border-line file:rounded-none file:bg-transparent file:px-4 file:py-2 file:font-mono file:text-sm file:uppercase file:tracking-wide file:text-ink file:transition-colors file:duration-150 hover:file:border-accent/70 hover:file:text-accent"
+          />
           {fileName && <p className="text-xs text-ink-faint mt-1">Loaded: {fileName}</p>}
         </div>
       )}
