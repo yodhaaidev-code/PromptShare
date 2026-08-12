@@ -118,4 +118,41 @@ describe("PromptComposer", () => {
     expect(secondCallBody.chosenLabels).toEqual(["cold-outreach"]);
     expect(secondCallBody.suggestedLabels).toEqual(["cold-outreach", "sales"]);
   });
+
+  it("recovers from a network failure during the check step instead of getting stuck on 'Checking…'", async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+    render(<PromptComposer />);
+    fillBasicForm();
+    fireEvent.click(screen.getByText("Check & Publish"));
+
+    await waitFor(() =>
+      expect(screen.getByText(/something went wrong/i)).toBeInTheDocument(),
+    );
+    // Recovered to a real, clickable state — not stuck disabled forever.
+    expect(screen.getByText("Edit & resubmit")).not.toBeDisabled();
+  });
+
+  it("recovers from a network failure during the publish step instead of getting stuck on 'Publishing…'", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse(200, {
+        safe: true,
+        suggestedLabels: [],
+        approvalToken: "token123",
+        approvalExpiresAt: Date.now() + 600_000,
+      }),
+    );
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+
+    render(<PromptComposer />);
+    fillBasicForm();
+    fireEvent.click(screen.getByText("Check & Publish"));
+    await waitFor(() => screen.getByText("Pick labels for this prompt"));
+
+    fireEvent.click(screen.getByText("Publish"));
+
+    await waitFor(() => expect(screen.getByText(/something went wrong/i)).toBeInTheDocument());
+    // Back to a real, clickable state — not stuck disabled forever.
+    expect(screen.getByText("Publish")).not.toBeDisabled();
+  });
 });

@@ -88,57 +88,71 @@ export function BulkComposer() {
       sourceFormat: entry.sourceFormat,
     });
 
-    let analyzeRes = await fetch("/api/prompts/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: analyzeBody,
-    });
-
-    while (analyzeRes.status === 429) {
-      updateEntry(entry.id, { status: "rate-limited" });
-      await sleep(RATE_LIMIT_WAIT_MS);
-      updateEntry(entry.id, { status: "checking" });
-      analyzeRes = await fetch("/api/prompts/analyze", {
+    try {
+      let analyzeRes = await fetch("/api/prompts/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: analyzeBody,
       });
-    }
 
-    const analyzeData = await analyzeRes.json();
+      while (analyzeRes.status === 429) {
+        updateEntry(entry.id, { status: "rate-limited" });
+        await sleep(RATE_LIMIT_WAIT_MS);
+        updateEntry(entry.id, { status: "checking" });
+        analyzeRes = await fetch("/api/prompts/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: analyzeBody,
+        });
+      }
 
-    if (!analyzeRes.ok || analyzeData.safe === false) {
+      const analyzeData = await analyzeRes.json();
+
+      if (!analyzeRes.ok || analyzeData.safe === false) {
+        updateEntry(entry.id, {
+          status: "rejected",
+          message: analyzeData.reason ?? analyzeData.error ?? "Rejected by the safety check.",
+        });
+        return;
+      }
+
+      updateEntry(entry.id, { status: "publishing" });
+
+      const publishRes = await fetch("/api/prompts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: entry.title,
+          body: entry.body,
+          targetTool: entry.targetTool,
+          sourceFormat: entry.sourceFormat,
+          suggestedLabels: analyzeData.suggestedLabels,
+          chosenLabels: analyzeData.suggestedLabels,
+          approvalToken: analyzeData.approvalToken,
+          approvalExpiresAt: analyzeData.approvalExpiresAt,
+        }),
+      });
+      const publishData = await publishRes.json();
+
+      if (!publishRes.ok) {
+        updateEntry(entry.id, {
+          status: "rejected",
+          message: publishData.error ?? "Failed to publish.",
+        });
+        return;
+      }
+
+      updateEntry(entry.id, { status: "published", promptId: publishData.prompt.id });
+    } catch {
+      // Network failure or a non-JSON error response — without this, an
+      // exception here would break out of publishAll's loop entirely,
+      // silently abandoning every remaining file in the batch with the UI
+      // stuck showing "Publishing…".
       updateEntry(entry.id, {
         status: "rejected",
-        message: analyzeData.reason ?? analyzeData.error ?? "Rejected by the safety check.",
+        message: "Something went wrong — please try again for this file.",
       });
-      return;
     }
-
-    updateEntry(entry.id, { status: "publishing" });
-
-    const publishRes = await fetch("/api/prompts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: entry.title,
-        body: entry.body,
-        targetTool: entry.targetTool,
-        sourceFormat: entry.sourceFormat,
-        suggestedLabels: analyzeData.suggestedLabels,
-        chosenLabels: analyzeData.suggestedLabels,
-        approvalToken: analyzeData.approvalToken,
-        approvalExpiresAt: analyzeData.approvalExpiresAt,
-      }),
-    });
-    const publishData = await publishRes.json();
-
-    if (!publishRes.ok) {
-      updateEntry(entry.id, { status: "rejected", message: publishData.error ?? "Failed to publish." });
-      return;
-    }
-
-    updateEntry(entry.id, { status: "published", promptId: publishData.prompt.id });
   }
 
   async function publishAll() {

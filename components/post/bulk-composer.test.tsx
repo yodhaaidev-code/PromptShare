@@ -142,4 +142,40 @@ describe("BulkComposer", () => {
     await waitFor(() => expect(screen.getByText("1 / 1 published")).toBeInTheDocument());
     expect(analyzeCalls).toBe(2);
   });
+
+  it("marks just the failing file rejected on a network error, and still processes the rest of the batch", async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url === "/api/prompts/analyze") {
+        const body = JSON.parse(init!.body as string);
+        if (body.title === "Prompt A") {
+          return Promise.reject(new TypeError("Failed to fetch"));
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () =>
+            Promise.resolve({ safe: true, suggestedLabels: [], approvalToken: "tok", approvalExpiresAt: 1 }),
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ prompt: { id: "x" } }) });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<BulkComposer />);
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    await fireEvent.change(fileInput, {
+      target: { files: [makeFile("a.md", SEED_A), makeFile("b.md", SEED_B)] },
+    });
+    await waitFor(() => expect(screen.getByDisplayValue("Prompt A")).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: /publish all/i }));
+
+    // The failing file gets a clear rejection, not a stuck "checking…" —
+    // and crucially, the second file still gets processed and published,
+    // proving the loop in publishAll didn't break out entirely.
+    await waitFor(() =>
+      expect(screen.getByText(/something went wrong — please try again for this file/i)).toBeInTheDocument(),
+    );
+    await waitFor(() => expect(screen.getByText("1 / 2 published")).toBeInTheDocument());
+  });
 });

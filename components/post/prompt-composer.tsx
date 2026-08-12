@@ -86,37 +86,47 @@ export function PromptComposer({ existingPrompt }: { existingPrompt?: ExistingPr
     setPhase("checking");
     setPublishError(null);
 
-    const res = await fetch("/api/prompts/analyze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, body, targetTool, sourceFormat }),
-    });
+    try {
+      const res = await fetch("/api/prompts/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body, targetTool, sourceFormat }),
+      });
 
-    if (res.status === 429) {
-      setRejectionReason("Too many submissions — wait a minute and try again.");
+      if (res.status === 429) {
+        setRejectionReason("Too many submissions — wait a minute and try again.");
+        setPhase("rejected");
+        return;
+      }
+
+      const data = (await res.json()) as AnalyzeSuccess | AnalyzeFailure | { error: string };
+
+      if (!res.ok && "error" in data) {
+        setRejectionReason(data.error);
+        setPhase("rejected");
+        return;
+      }
+
+      if ("safe" in data && !data.safe) {
+        setRejectionReason(data.reason);
+        setPhase("rejected");
+        return;
+      }
+
+      const success = data as AnalyzeSuccess;
+      setSuggestedLabels(success.suggestedLabels);
+      setChosenLabels(new Set(success.suggestedLabels)); // pre-select all suggestions
+      setApproval({ token: success.approvalToken, expiresAt: success.approvalExpiresAt });
+      setPhase("picking-labels");
+    } catch {
+      // Network failure, or a response that wasn't even valid JSON (an
+      // uncaught server-side error that never reached the safety check's
+      // own try/catch, e.g. the rate-limit check itself failing) — without
+      // this, phase would stay stuck on "checking" forever with no way to
+      // recover except reloading the page.
+      setRejectionReason("Something went wrong — please try again in a moment.");
       setPhase("rejected");
-      return;
     }
-
-    const data = (await res.json()) as AnalyzeSuccess | AnalyzeFailure | { error: string };
-
-    if (!res.ok && "error" in data) {
-      setRejectionReason(data.error);
-      setPhase("rejected");
-      return;
-    }
-
-    if ("safe" in data && !data.safe) {
-      setRejectionReason(data.reason);
-      setPhase("rejected");
-      return;
-    }
-
-    const success = data as AnalyzeSuccess;
-    setSuggestedLabels(success.suggestedLabels);
-    setChosenLabels(new Set(success.suggestedLabels)); // pre-select all suggestions
-    setApproval({ token: success.approvalToken, expiresAt: success.approvalExpiresAt });
-    setPhase("picking-labels");
   }
 
   function toggleLabel(label: string) {
@@ -133,32 +143,40 @@ export function PromptComposer({ existingPrompt }: { existingPrompt?: ExistingPr
     setPhase("publishing");
     setPublishError(null);
 
-    const res = await fetch("/api/prompts", {
-      method: isEditing ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ...(isEditing ? { promptId: existingPrompt!.id } : {}),
-        title,
-        body,
-        targetTool,
-        sourceFormat,
-        suggestedLabels,
-        chosenLabels: [...chosenLabels],
-        approvalToken: approval.token,
-        approvalExpiresAt: approval.expiresAt,
-      }),
-    });
+    try {
+      const res = await fetch("/api/prompts", {
+        method: isEditing ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...(isEditing ? { promptId: existingPrompt!.id } : {}),
+          title,
+          body,
+          targetTool,
+          sourceFormat,
+          suggestedLabels,
+          chosenLabels: [...chosenLabels],
+          approvalToken: approval.token,
+          approvalExpiresAt: approval.expiresAt,
+        }),
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (!res.ok) {
-      setPublishError(data.error ?? "Failed to publish.");
+      if (!res.ok) {
+        setPublishError(data.error ?? "Failed to publish.");
+        setPhase("picking-labels");
+        return;
+      }
+
+      setPhase("published");
+      router.push(`/p/${data.prompt.id}`);
+    } catch {
+      // Same reasoning as handleCheck's catch — a network failure or a
+      // non-JSON error response here would otherwise leave phase stuck on
+      // "publishing" forever.
+      setPublishError("Something went wrong — please try again.");
       setPhase("picking-labels");
-      return;
     }
-
-    setPhase("published");
-    router.push(`/p/${data.prompt.id}`);
   }
 
   if (phase === "published") {
